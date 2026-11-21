@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="{{ list_url }}">{{ title }}</a></p>
+<h1>{% if instance %}Edytuj: {{ instance }}{% else %}Nowa pozycja{% endif %}</h1>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button>Zapisz</button>
+</form>
+{% endblock %}

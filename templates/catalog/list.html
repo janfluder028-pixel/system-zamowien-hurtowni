@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · System hurtowni{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form method="get" class="filters">
+  <label for="search">Szukaj</label>
+  <input id="search" name="q" value="{{ search }}">
+  <button>Szukaj</button>
+</form>
+{% if can_edit %}<p><a href="{{ create_url }}">Dodaj pozycję</a></p>{% endif %}
+<div class="table-scroll">
+<table>
+  <thead><tr>
+    {% if products %}<th>SKU</th>{% endif %}<th>Nazwa</th>
+    {% if products %}<th>Cena PLN</th><th>Stan</th><th>Rezerwacja</th><th>Dostępne</th>{% else %}<th>E-mail</th><th>Telefon</th>{% endif %}
+    <th>Status</th>{% if can_edit %}<th>Akcje</th>{% endif %}
+  </tr></thead>
+  <tbody>
+  {% for item in page %}
+    <tr>
+      {% if products %}<td>{{ item.sku }}</td>{% endif %}
+      <td>{{ item.name }}</td>
+      {% if products %}
+        <td>{{ item.list_price }}</td><td>{{ item.stock.physical_quantity }}</td><td>{{ item.reserved }}</td>
+        <td>{{ item.available }}</td>
+      {% else %}<td>{{ item.email|default:"—" }}</td><td>{{ item.phone|default:"—" }}</td>{% endif %}
+      <td>{{ item.is_active|yesno:"Aktywny,Nieaktywny" }}</td>
+      {% if can_edit %}<td><a href="{% url edit_name item.pk %}">Edytuj</a></td>{% endif %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if not page %}<p>Brak wyników.</p>{% endif %}
+{% include "pagination.html" %}
+{% endblock %}

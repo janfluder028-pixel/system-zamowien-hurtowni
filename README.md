@@ -43,4 +43,6 @@ Użyj adresu przypisanego do maszyny. Ponowne `make demo` udostępni aplikację 
 
 ## Stan projektu
 
-Działają logowanie, pulpit z rolą, migracje PostgreSQL i dane demonstracyjne ze stanem początkowym 6 sztuk. Testy obejmują powtórne ładowanie danych, ograniczenia i uprawnienia bazy oraz podstawowe widoki sesji. Procesy sprzedaży i zakupów, raporty, test przeglądarkowy oraz generowanie DOCX są częścią kolejnych etapów.
+Pulpit udostępnia kartoteki oraz sprzedaż zgodnie z rolą użytkownika. Handlowiec może zapisać szkic, potwierdzić go i anulować przed wydaniem. Dostępne sztuki są rezerwowane według kolejności potwierdzeń. Magazynier może wydać zamówienie po pokryciu wszystkich pozycji. Na demo zamówienie powyżej 6 sztuk pozostaje w oczekiwaniu na dostawę.
+
+`make test` obejmuje DB-01–DB-03, S-01–S-06, wycofanie zapisu wydania po błędzie oraz testy ekranów i uprawnień sprzedaży. Zakupy, przyjęcia dostaw, raportowanie i pełny odbiór przeglądarkowy są częścią kolejnych etapów.

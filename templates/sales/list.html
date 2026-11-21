@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Zamówienia sprzedaży · System hurtowni{% endblock %}
+{% block content %}
+<h1>Zamówienia sprzedaży</h1>
+{% if can_create %}<p><a href="{% url 'sales-create' %}">Nowe zamówienie</a></p>{% endif %}
+<form method="get" class="filters">
+  <label for="search">Numer lub klient</label><input id="search" name="q" value="{{ search }}">
+  <label for="status">Status</label>
+  <select id="status" name="status">
+    <option value="">Wszystkie</option>
+    {% for value, label in statuses %}<option value="{{ value }}"{% if status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <button>Filtruj</button>
+</form>
+<div class="table-scroll">
+<table>
+  <thead><tr><th>Numer</th><th>Klient</th><th>Autor</th><th>Data</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for order in page %}
+    <tr><td><a href="{% url 'sales-detail' order.pk %}">{{ order.number }}</a></td><td>{{ order.customer }}</td><td>{{ order.author }}</td><td>{{ order.created_at }}</td><td>{{ order.get_status_display }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if not page %}<p>Brak zamówień.</p>{% endif %}
+{% include "pagination.html" %}
+{% endblock %}

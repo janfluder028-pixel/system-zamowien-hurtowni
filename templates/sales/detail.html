@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ order.number }} · System hurtowni{% endblock %}
+{% block content %}
+<p><a href="{% url 'sales-list' %}">Zamówienia sprzedaży</a></p>
+<h1>{{ order.number }}</h1>
+<dl>
+  <dt>Status</dt><dd>{{ order.get_status_display }}</dd>
+  <dt>Klient</dt><dd>{{ order.customer }}{% if order.customer.email %} · {{ order.customer.email }}{% endif %}{% if order.customer.phone %} · {{ order.customer.phone }}{% endif %}</dd>
+  <dt>Autor</dt><dd>{{ order.author }}</dd>
+  <dt>Utworzono</dt><dd>{{ order.created_at }}</dd>
+  {% if order.confirmed_at %}<dt>Potwierdzono</dt><dd>{{ order.confirmed_at }}</dd>{% endif %}
+  {% if order.issued_at %}<dt>Wydano</dt><dd>{{ order.issued_at }}</dd>{% endif %}
+  {% if order.cancelled_at %}<dt>Anulowano</dt><dd>{{ order.cancelled_at }}</dd>{% endif %}
+</dl>
+<h2>Pozycje</h2>
+<div class="table-scroll">
+<table>
+  <thead><tr><th>Produkt</th><th>Ilość</th><th>Rezerwacja</th><th>Cena PLN</th><th>Wartość PLN</th></tr></thead>
+  <tbody>
+  {% for item in lines %}
+    <tr><td>{{ item.line.product }} · {{ item.line.product.sku }}</td><td>{{ item.line.quantity }}</td><td>{{ item.reserved }}</td><td>{{ item.line.unit_price }}</td><td>{{ item.total|floatformat:2 }}</td></tr>
+  {% endfor %}
+  </tbody>
+  <tfoot><tr><th colspan="4">Razem PLN</th><td>{{ total|floatformat:2 }}</td></tr></tfoot>
+</table>
+</div>
+{% if not lines %}<p>Brak pozycji.</p>{% endif %}
+<div class="actions">
+  {% if can_edit %}
+    <a href="{% url 'sales-edit' order.pk %}">Edytuj szkic</a>
+    <form method="post" action="{% url 'sales-action' order.pk 'potwierdz' %}">
+      {% csrf_token %}<button>Potwierdź</button>
+    </form>
+  {% endif %}
+  {% if can_cancel %}
+    <form method="post" action="{% url 'sales-action' order.pk 'anuluj' %}" onsubmit="return confirm('Anulować zamówienie?')">
+      {% csrf_token %}<button>Anuluj zamówienie</button>
+    </form>
+  {% endif %}
+  {% if can_issue %}
+    <form method="post" action="{% url 'sales-action' order.pk 'wydaj' %}" onsubmit="return confirm('Wydać wszystkie pozycje?')">
+      {% csrf_token %}<button>Wydaj zamówienie</button>
+    </form>
+  {% endif %}
+</div>
+<h2>Historia</h2>
+<ul>
+  {% for event, label in events %}
+    <li>{{ event.occurred_at }} · {{ label }} · {{ event.actor|default:"System" }}</li>
+  {% empty %}
+    <li>Brak zdarzeń.</li>
+  {% endfor %}
+</ul>
+{% endblock %}
