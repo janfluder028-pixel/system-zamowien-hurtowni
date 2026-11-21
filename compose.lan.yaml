@@ -1,0 +1,4 @@
+services:
+  app:
+    ports:
+      - "${DEMO_LAN_IP:?set DEMO_LAN_IP}:${DEMO_PORT:-8081}:8000"

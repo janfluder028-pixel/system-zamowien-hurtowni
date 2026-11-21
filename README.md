@@ -10,7 +10,7 @@ Wymagania to Docker z Compose oraz Make. Projekt używa Pythona 3.13.9, Django 5
 make demo
 ```
 
-Aplikacja jest dostępna pod adresem [http://127.0.0.1:8000](http://127.0.0.1:8000). Polecenie przygotowuje bazę, wykonuje migracje, ładuje fikcyjne dane i czeka na odpowiedź punktu zdrowia. Przy pierwszym uruchomieniu generuje hasła do lokalnego pliku `.env.warehouse-demo`. Ponowne uruchomienie zachowuje konta i dane. Do zatrzymania kontenerów z zachowaniem bazy służy `make down`.
+Aplikacja jest dostępna pod adresem [http://127.0.0.1:8081](http://127.0.0.1:8081). Polecenie przygotowuje bazę, wykonuje migracje, ładuje fikcyjne dane i czeka na odpowiedź punktu zdrowia. Przy pierwszym uruchomieniu generuje hasła do lokalnego pliku `.env.warehouse-demo`. Ponowne uruchomienie zachowuje konta i dane. Do zatrzymania kontenerów z zachowaniem bazy służy `make down`.
 
 | Rola | Login demonstracyjny | Zmienna z hasłem |
 |---|---|---|
@@ -21,6 +21,18 @@ Aplikacja jest dostępna pod adresem [http://127.0.0.1:8000](http://127.0.0.1:80
 | Kierownik | `demo-kierownik` | `DEMO_PASSWORD_MANAGER` |
 
 Konfiguracja demo jest lokalna. Ustawienia produkcyjne Django korzystają z osobnego trybu `APP_ENV=production` i wymagają konfiguracji sekretów, hostów i HTTPS. Migracje działają jako `warehouse_migrator`, a serwer aplikacji jako `warehouse_app`.
+
+## Dostęp z sieci lokalnej
+
+Aby udostępnić demo na konkretnym adresie maszyny z Dockerem, dodaj do `.env.warehouse-demo`:
+
+```dotenv
+COMPOSE_FILE=compose.yaml:compose.lan.yaml
+DEMO_LAN_IP=10.50.60.10
+DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,10.50.60.10
+```
+
+Użyj adresu przypisanego do maszyny. Ponowne `make demo` udostępni aplikację na `http://10.50.60.10:8081` oraz na localhost. Port hosta można zmienić przez `DEMO_PORT`.
 
 ## Testy i dokumentacja
 

@@ -59,7 +59,8 @@ case "$action" in
         bootstrap
         compose run --rm --no-deps seed
         compose up -d --wait app
-        printf '\nAplikacja: http://127.0.0.1:%s\n' "${DEMO_PORT:-8000}"
+        bindings=$(compose ps --format '{{.Ports}}' app)
+        printf '\nPorty HTTP: %s\n' "$bindings"
         printf 'Loginy: demo-admin, demo-handel, demo-magazyn, demo-zakupy, demo-kierownik\n'
         printf 'Hasła zapisano w lokalnym pliku %s (zmienne DEMO_PASSWORD_*).\n' "$settings"
         ;;
