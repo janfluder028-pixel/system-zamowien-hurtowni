@@ -1,0 +1,11 @@
+flowchart LR
+    Klient[Klient] --> Sprzedaz[Zamówienie sprzedaży]
+    Sprzedaz --> Rezerwacje[Rezerwacje]
+    Rezerwacje --> Zapas[Zapas produktu]
+    Sprzedaz --> Wydanie[Wydanie]
+    Dostawca[Dostawca] --> Zakup[Zamówienie zakupu]
+    Zakup --> Przyjecie[Przyjęcie]
+    Przyjecie --> Zapas
+    Wydanie --> Zapas
+    Przyjecie --> Historia[Historia operacji]
+    Wydanie --> Historia

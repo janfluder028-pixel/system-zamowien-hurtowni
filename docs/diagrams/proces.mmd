@@ -1,0 +1,8 @@
+flowchart TD
+    A[Handlowiec zapisuje szkic na 10 szt.] --> B[Potwierdza zamówienie. Rezerwacja 6 szt.]
+    B --> C[Zakupy widzą brak 4 szt.]
+    C --> D[Zakupy rejestrują zamówienie na 4 szt.]
+    D --> E[Magazynier przyjmuje 4 szt.]
+    E --> F[System rezerwuje brakujące sztuki]
+    F --> G[Magazynier wydaje 10 szt.]
+    G --> H[Stan i aktywne rezerwacje wynoszą 0]

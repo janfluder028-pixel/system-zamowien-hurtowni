@@ -1,0 +1,21 @@
+erDiagram
+    CUSTOMER ||--o{ SALES_ORDER : sklada
+    SUPPLIER ||--o{ PURCHASE_ORDER : realizuje
+    USER ||--o{ SALES_ORDER : tworzy
+    USER ||--o{ PURCHASE_ORDER : tworzy
+    PRODUCT ||--|| PRODUCT_STOCK : posiada
+    SALES_ORDER ||--o{ SALES_ORDER_LINE : zawiera
+    PRODUCT ||--o{ SALES_ORDER_LINE : dotyczy
+    SALES_ORDER_LINE ||--o| STOCK_RESERVATION : rezerwuje
+    PURCHASE_ORDER ||--o{ PURCHASE_ORDER_LINE : zawiera
+    PRODUCT ||--o{ PURCHASE_ORDER_LINE : dotyczy
+    PURCHASE_ORDER ||--o{ GOODS_RECEIPT : przyjmuje
+    GOODS_RECEIPT ||--|{ GOODS_RECEIPT_LINE : zawiera
+    PURCHASE_ORDER_LINE ||--o{ GOODS_RECEIPT_LINE : rozlicza
+    PURCHASE_ORDER ||--o{ RECEIPT_OPERATION : identyfikuje
+    GOODS_RECEIPT ||--|| RECEIPT_OPERATION : utrwala
+    SALES_ORDER ||--o| GOODS_ISSUE : wydaje
+    GOODS_ISSUE ||--|{ GOODS_ISSUE_LINE : zawiera
+    SALES_ORDER_LINE ||--o| GOODS_ISSUE_LINE : rozlicza
+    PRODUCT ||--o{ STOCK_MOVEMENT : rejestruje
+    USER o|--o{ DOMAIN_EVENT : wykonuje

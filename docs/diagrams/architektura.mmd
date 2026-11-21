@@ -1,0 +1,7 @@
+flowchart LR
+    Browser[Przeglądarka] --> Views[Widoki i formularze Django]
+    Views --> Domain[Usługi domenowe]
+    Domain --> ORM[ORM i transakcje]
+    ORM --> DB[(PostgreSQL)]
+    Migrations[Migracje] --> DB
+    Views --> Templates[Szablony HTML]
