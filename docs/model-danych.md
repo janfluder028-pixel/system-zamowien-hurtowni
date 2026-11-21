@@ -45,3 +45,9 @@ Przy 10 tys. produktów, 100 tys. zamówień sprzedaży, średnio 4 pozycjach na
 ## Granice odpowiedzialności
 
 Widoki i formularze obsługują HTTP, prezentację i walidację wejścia. Usługi domenowe kontrolują rolę, własność, reguły i transakcje. ORM odpowiada za zapis, a baza egzekwuje ograniczenia rekordów i powiązań. Rola migracyjna zarządza schematem. Rola wykonawcza ma tylko potrzebne uprawnienia, z odczytem i dopisywaniem w historii oraz rejestrze ruchów.
+
+### Inicjalizacja schematu
+
+Migracje tworzą dwie sekwencje numerów zamówień. PostgreSQL nadaje prefiks i kolejny numer przy zapisie, a unikalność numeru wymusza indeks. Trigger tworzy wiersz stanu z ilością 0 przy zapisie kartoteki produktu. Załadowanie stanu demonstracyjnego zapisuje 6 sztuk i odpowiadający ruch w jednej transakcji.
+
+Inicjalizacja ról i przydział uprawnień są powtarzalne. Konto wykonawcze nie jest właścicielem schematu, nie tworzy tabel i ma rejestry ruchów oraz zdarzeń w trybie odczytu i dopisywania. Konto migracyjne dostaje uprawnienie do tworzenia baz wyłącznie w izolowanym środowisku testowym.

@@ -1,0 +1,68 @@
+x-application: &application
+  build: .
+  environment: &application-environment
+    APP_ENV: ${APP_ENV:-demo}
+    DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY}
+    DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+    DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-}
+    DB_HOST: db
+    POSTGRES_DB: warehouse
+    DB_USER: warehouse_app
+    DB_PASSWORD: ${DB_RUNTIME_PASSWORD:?set DB_RUNTIME_PASSWORD}
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:17.7-bookworm
+    environment:
+      POSTGRES_DB: warehouse
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      DB_MIGRATION_PASSWORD: ${DB_MIGRATION_PASSWORD:?set DB_MIGRATION_PASSWORD}
+      DB_RUNTIME_PASSWORD: ${DB_RUNTIME_PASSWORD:?set DB_RUNTIME_PASSWORD}
+      APP_ENV: ${APP_ENV:-demo}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./scripts/roles.sql:/bootstrap/roles.sql:ro
+      - ./scripts/grants.sql:/bootstrap/grants.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "warehouse"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    <<: *application
+    ports:
+      - "127.0.0.1:${DEMO_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health/', timeout=2)"]
+      interval: 2s
+      timeout: 4s
+      retries: 15
+
+  seed:
+    <<: *application
+    profiles: ["tools"]
+    environment:
+      <<: *application-environment
+      DEMO_PASSWORD_ADMIN: ${DEMO_PASSWORD_ADMIN:-}
+      DEMO_PASSWORD_SALES: ${DEMO_PASSWORD_SALES:-}
+      DEMO_PASSWORD_WAREHOUSE: ${DEMO_PASSWORD_WAREHOUSE:-}
+      DEMO_PASSWORD_PURCHASING: ${DEMO_PASSWORD_PURCHASING:-}
+      DEMO_PASSWORD_MANAGER: ${DEMO_PASSWORD_MANAGER:-}
+    command: ["python", "manage.py", "seed_demo"]
+
+  migrate:
+    <<: *application
+    profiles: ["tools"]
+    environment:
+      <<: *application-environment
+      DB_USER: warehouse_migrator
+      DB_PASSWORD: ${DB_MIGRATION_PASSWORD:?set DB_MIGRATION_PASSWORD}
+      DB_RUNTIME_PASSWORD: ${DB_RUNTIME_PASSWORD:?set DB_RUNTIME_PASSWORD}
+    command: ["python", "manage.py", "migrate", "--noinput"]
+
+volumes:
+  postgres:

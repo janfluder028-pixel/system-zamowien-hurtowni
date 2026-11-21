@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}System hurtowni{% endblock %}</title>
+  <style>
+    body { margin: 0; background: #f1f5f4; color: #162e2b; font: 1rem/1.55 system-ui, sans-serif; }
+    header { padding: 1rem max(1.25rem, calc((100vw - 64rem) / 2)); background: #163b36; color: white; }
+    main { margin: 3rem auto; padding: 1.75rem; width: min(30rem, calc(100% - 6rem)); background: white; border: 1px solid #d2dfda; border-radius: .65rem; }
+    h1 { margin-top: 0; line-height: 1.15; }
+    label { display: block; font-weight: 600; }
+    input, button { box-sizing: border-box; font: inherit; padding: .5rem .75rem; border-radius: .3rem; }
+    input { width: 100%; border: 1px solid #798a85; }
+    button { background: #21544b; color: white; border: 1px solid #21544b; cursor: pointer; }
+    :focus-visible { outline: 2px solid #267c6d; outline-offset: 3px; }
+    .errorlist { color: #9b2417; }
+  </style>
+</head>
+<body>
+  <header>System hurtowni</header>
+  <main>{% block content %}{% endblock %}</main>
+</body>
+</html>
