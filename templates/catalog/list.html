@@ -5,6 +5,14 @@
 <form method="get" class="filters">
   <label for="search">Szukaj</label>
   <input id="search" name="q" value="{{ search }}">
+  <div class="filter-field">
+    <label for="status">Status</label>
+    <select name="status" id="status">
+      <option value="">Wszystkie</option>
+      <option value="active"{% if status == "active" %} selected{% endif %}>Aktywne</option>
+      <option value="inactive"{% if status == "inactive" %} selected{% endif %}>Nieaktywne</option>
+    </select>
+  </div>
   <button>Szukaj</button>
 </form>
 {% if can_edit %}<p><a href="{{ create_url }}">Dodaj pozycję</a></p>{% endif %}
@@ -19,7 +27,7 @@
   {% for item in page %}
     <tr>
       {% if products %}<td>{{ item.sku }}</td>{% endif %}
-      <td>{{ item.name }}</td>
+      <td><a href="{% url detail_name item.pk %}">{{ item.name }}</a></td>
       {% if products %}
         <td>{{ item.list_price }}</td><td>{{ item.stock.physical_quantity }}</td><td>{{ item.reserved }}</td>
         <td>{{ item.available }}</td>

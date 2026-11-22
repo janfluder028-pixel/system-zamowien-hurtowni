@@ -4,13 +4,16 @@
 <h1>Zamówienia sprzedaży</h1>
 {% if can_create %}<p><a href="{% url 'sales-create' %}">Nowe zamówienie</a></p>{% endif %}
 <form method="get" class="filters">
-  <label for="search">Numer lub klient</label><input id="search" name="q" value="{{ search }}">
-  <label for="status">Status</label>
+  <div class="filter-field"><label for="search">Numer lub klient</label><input id="search" name="q" value="{{ search }}"></div>
+  <div class="filter-field"><label for="status">Status</label>
   <select id="status" name="status">
     <option value="">Wszystkie</option>
     {% for value, label in statuses %}<option value="{{ value }}"{% if status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
-  </select>
+  </select></div>
+  <div class="filter-field">{{ dates.since.label_tag }}{{ dates.since }}</div>
+  <div class="filter-field">{{ dates.until.label_tag }}{{ dates.until }}</div>
   <button>Filtruj</button>
+  {{ dates.errors }}
 </form>
 <div class="table-scroll">
 <table>

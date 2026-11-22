@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="{% url 'reports' %}">Raporty</a></p>
+<h1>Historia operacji</h1>
+{% include "reporting/filters.html" %}
+<div class="table-scroll">
+<table>
+  <thead><tr><th>Data</th><th>Zdarzenie</th><th>Dokument lub produkt</th><th>Status</th><th>Użytkownik</th></tr></thead>
+  <tbody>
+  {% for event, label, previous, current in events %}
+    <tr>
+      <td>{{ event.occurred_at }}</td><td>{{ label }}</td>
+      <td>
+        {% if event.sales_order_id %}<a href="{% url 'sales-detail' event.sales_order_id %}">{{ event.sales_order.number }}</a>
+        {% elif event.purchase_order_id %}<a href="{% url 'purchase-detail' event.purchase_order_id %}">{{ event.purchase_order.number }}</a>
+        {% else %}{{ event.product.sku }}{% endif %}
+      </td>
+      <td>{% if previous and previous != current %}{{ previous }} → {% endif %}{{ current|default:"—" }}</td>
+      <td>{{ event.actor|default:"System" }}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="5">Brak zdarzeń dla tych filtrów.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% include "pagination.html" %}
+{% endblock %}

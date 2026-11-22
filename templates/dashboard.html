@@ -1,20 +1,12 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Pulpit</h1>
-<p>Zalogowano jako <strong>{{ user.username }}</strong>.</p>
-{% for group in user.groups.all %}
-  {% if forloop.first %}<p>Role: {% endif %}{{ group.name }}{% if not forloop.last %}, {% else %}</p>{% endif %}
-{% endfor %}
-<ul>
-  {% if purchases %}<li><a href="{% url 'purchase-list' %}">Zamówienia zakupu</a></li>{% endif %}
-  {% if shortages %}<li><a href="{% url 'shortages' %}">Braki i towar w drodze</a></li>{% endif %}
-  {% if sales %}<li><a href="{% url 'sales-list' %}">Zamówienia sprzedaży</a></li>{% endif %}
-  {% if customers %}<li><a href="{% url 'klienci' %}">Klienci</a></li>{% endif %}
-  {% if suppliers %}<li><a href="{% url 'dostawcy' %}">Dostawcy</a></li>{% endif %}
-  {% if products %}<li><a href="{% url 'produkty' %}">Produkty i dostępność</a></li>{% endif %}
-</ul>
-<form method="post" action="{% url 'logout' %}">
-  {% csrf_token %}
-  <button type="submit">Wyloguj się</button>
-</form>
+<p>Zalogowano jako <strong>{{ user.username }}</strong>.{% if role_labels %} {{ role_labels|join:", " }}{% endif %}</p>
+{% if metrics %}
+  <div class="metrics">
+    {% for label, amount, link in metrics %}
+      <a class="metric" href="{% url link %}"><span>{{ label }}</span><strong>{{ amount }}</strong></a>
+    {% endfor %}
+  </div>
+{% endif %}
 {% endblock %}

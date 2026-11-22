@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="{% url 'accounts' %}">Konta i role</a></p>
+<h1>{% if editing %}Edycja konta{% else %}Nowe konto{% endif %}</h1>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button>Zapisz konto</button>
+</form>
+{% endblock %}

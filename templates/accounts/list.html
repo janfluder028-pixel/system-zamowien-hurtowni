@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Konta i role</h1>
+<p><a class="button" href="{% url 'account-create' %}">Nowe konto</a></p>
+<form method="get" class="filters">
+  <div class="filter-field"><label for="search">Login lub e-mail</label><input id="search" name="q" value="{{ search }}"></div>
+  <button>Szukaj</button>
+</form>
+<div class="table-scroll">
+<table>
+  <thead><tr><th>Login</th><th>Osoba</th><th>Role</th><th>Status</th><th>Akcje</th></tr></thead>
+  <tbody>
+    {% for account in page %}
+      <tr>
+        <td>{{ account.username }}</td><td>{{ account.get_full_name|default:"—" }}</td>
+        <td>{{ account.groups.all|join:", "|default:"—" }}</td><td>{{ account.is_active|yesno:"Aktywne,Nieaktywne" }}</td>
+        <td>{% if not account.is_superuser %}<a href="{% url 'account-edit' account.pk %}">Edytuj</a>{% else %}—{% endif %}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5">Brak kont dla tych filtrów.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% include "pagination.html" %}
+{% endblock %}

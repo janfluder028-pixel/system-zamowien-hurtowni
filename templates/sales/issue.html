@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="{% url 'sales-detail' order.pk %}">{{ order.number }}</a></p>
+<h1>Wydanie {{ issue.pk }}</h1>
+<p>{{ issue.created_at }} · {{ issue.created_by }}</p>
+<div class="table-scroll">
+<table>
+  <thead><tr><th>Produkt</th><th>Wydano</th></tr></thead>
+  <tbody>
+  {% for line in lines %}
+    <tr><td>{{ line.order_line.product.sku }} · {{ line.order_line.product }}</td><td>{{ line.quantity }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

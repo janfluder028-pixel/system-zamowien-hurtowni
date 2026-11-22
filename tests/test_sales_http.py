@@ -57,7 +57,7 @@ class SalesHttpTests(TestCase):
         self.assertContains(issued, "Wydane")
         self.assertFalse(issued.context["can_issue"])
 
-    def test_access_checks_and_csrf(self):
+    def test_auth_01_access_checks(self):
         self.client.force_login(self.seller)
         self.client.post(reverse("sales-create"), self.draft_data())
         order = SalesOrder.objects.get(author=self.seller)
@@ -74,6 +74,14 @@ class SalesHttpTests(TestCase):
         self.assertEqual(self.client.post(confirm).status_code, 403)
         self.assertEqual(self.client.post(issue).status_code, 403)
 
+        order.refresh_from_db()
+        self.assertEqual(order.status, SalesOrder.Status.DRAFT)
+
+    def test_auth_02_csrf_and_http_method(self):
+        self.client.force_login(self.seller)
+        self.client.post(reverse("sales-create"), self.draft_data())
+        order = SalesOrder.objects.get(author=self.seller)
+        confirm = reverse("sales-action", args=[order.pk, "potwierdz"])
         guarded = Client(enforce_csrf_checks=True)
         guarded.force_login(self.seller)
         self.assertEqual(guarded.post(confirm).status_code, 403)

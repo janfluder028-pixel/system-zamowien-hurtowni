@@ -25,13 +25,31 @@ def list_entries(request, catalog):
     if not has_role(request.user, *roles):
         raise PermissionDenied
     can_edit = has_role(request.user)
-    entries = model.objects.order_by("name", "pk")
-    if not can_edit and not has_role(request.user, Role.MANAGER):
-        entries = entries.filter(is_active=True)
+    entries = visible_entries(request.user, model).order_by("name", "pk")
     search = request.GET.get("q", "").strip()
+    status = request.GET.get("status", "")
+    if status in {"active", "inactive"}:
+        entries = entries.filter(is_active=status == "active")
     match = Q(name__icontains=search)
     if model is Product:
         match |= Q(sku__icontains=search)
+    if search:
+        entries = entries.filter(match)
+    page = Paginator(entries, 25).get_page(request.GET.get("page"))
+    return render(request, "catalog/list.html", {
+        "page": page, "title": title, "search": search, "can_edit": can_edit, "status": status,
+        "products": model is Product,
+        "create_url": reverse(f"{catalog}-create"),
+        "edit_name": f"{catalog}-edit", "detail_name": f"{catalog}-detail",
+    })
+
+
+def visible_entries(user, model):
+    entries = model.objects.all()
+    roles_with_history = (Role.MANAGER, Role.WAREHOUSE) if model is Product else (Role.MANAGER,)
+    if not has_role(user, *roles_with_history):
+        entries = entries.filter(is_active=True)
+    if model is Product:
         entries = entries.select_related("stock").annotate(
             reserved=Sum(
                 "salesorderline__reservation__quantity",
@@ -39,14 +57,20 @@ def list_entries(request, catalog):
                 default=0,
             ),
         ).annotate(available=F("stock__physical_quantity") - F("reserved"))
-    if search:
-        entries = entries.filter(match)
-    page = Paginator(entries, 25).get_page(request.GET.get("page"))
-    return render(request, "catalog/list.html", {
-        "page": page, "title": title, "search": search, "can_edit": can_edit,
-        "products": model is Product,
-        "create_url": reverse(f"{catalog}-create"),
-        "edit_name": f"{catalog}-edit",
+    return entries
+
+
+@login_required
+@require_safe
+def entry_detail(request, catalog, pk):
+    model, title, roles = CATALOGS[catalog]
+    if not has_role(request.user, *roles):
+        raise PermissionDenied
+    entry = get_object_or_404(visible_entries(request.user, model), pk=pk)
+    return render(request, "catalog/detail.html", {
+        "entry": entry, "title": title, "list_url": reverse(catalog),
+        "product": model is Product,
+        "edit_url": reverse(f"{catalog}-edit", args=[pk]) if has_role(request.user) else "",
     })
 
 

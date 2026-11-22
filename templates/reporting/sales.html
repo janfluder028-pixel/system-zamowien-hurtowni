@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="{% url 'reports' %}">Raporty</a></p>
+<h1>Sprzedaż według daty wydania</h1>
+{% include "reporting/filters.html" %}
+<div class="metrics">
+  <div class="metric"><span>Wydane zamówienia</span><strong>{{ totals.documents }}</strong></div>
+  <div class="metric"><span>Wydane sztuki</span><strong>{{ totals.units }}</strong></div>
+  <div class="metric"><span>Wartość sprzedaży w PLN</span><strong>{{ totals.value|floatformat:2 }}</strong></div>
+</div>
+<div class="table-scroll">
+<table>
+  <thead><tr><th>Zamówienie</th><th>Klient</th><th>Data wydania</th><th>Sztuki</th><th>Wartość PLN</th></tr></thead>
+  <tbody>
+  {% for order in page %}
+    <tr><td><a href="{% url 'sales-detail' order.pk %}">{{ order.number }}</a></td><td>{{ order.customer }}</td><td>{{ order.issued_at }}</td><td>{{ order.quantity }}</td><td>{{ order.total|floatformat:2 }}</td></tr>
+  {% empty %}
+    <tr><td colspan="5">Brak wydanych zamówień dla tych filtrów.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% include "pagination.html" %}
+{% endblock %}

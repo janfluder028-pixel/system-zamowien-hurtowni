@@ -1,0 +1,8 @@
+<form method="get" class="filters">
+  {% for field in form %}
+    <div class="filter-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+  {% endfor %}
+  <button>Filtruj</button>
+  <a href="{{ request.path }}">Wyczyść filtry</a>
+</form>
+{{ form.non_field_errors }}

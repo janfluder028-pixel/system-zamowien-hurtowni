@@ -8,8 +8,10 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from apps.accounts.roles import Role, has_role
+from apps.audit.labels import PURCHASE_EVENTS
 from apps.audit.models import DomainEvent
 from apps.order_forms import LineFormSet
+from apps.reporting.forms import DateRangeForm
 from apps.order_lines import MAX_QUANTITY
 from apps.purchasing.forms import PurchaseDraftForm, ReceiptForm
 from apps.purchasing.models import PurchaseOrder
@@ -19,12 +21,6 @@ from apps.warehouse.models import GoodsReceipt
 
 STATUS = PurchaseOrder.Status
 OPERATIONS = {"zamow": place_purchase, "anuluj": cancel_purchase}
-EVENT_LABELS = {
-    "purchase_draft_created": "Utworzenie szkicu",
-    "purchase_ordered": "Złożenie zamówienia u dostawcy",
-    "purchase_cancelled": "Anulowanie szkicu",
-    "purchase_received": "Przyjęcie dostawy",
-}
 
 
 def visible_orders(user):
@@ -55,6 +51,8 @@ def shortage_list(request):
 @require_safe
 def order_list(request):
     orders = visible_orders(request.user).order_by("-created_at", "-pk")
+    dates = DateRangeForm(request.GET)
+    orders = dates.apply(orders, "created_at") if dates.is_valid() else orders.none()
     search = request.GET.get("q", "").strip()
     status = request.GET.get("status", "")
     if search:
@@ -63,7 +61,7 @@ def order_list(request):
         orders = orders.filter(status=status)
     return render(request, "purchasing/list.html", {
         "page": Paginator(orders, 25).get_page(request.GET.get("page")),
-        "search": search, "status": status, "statuses": STATUS.choices,
+        "search": search, "status": status, "statuses": STATUS.choices, "dates": dates,
         "can_create": has_role(request.user, Role.PURCHASING),
     })
 
@@ -78,7 +76,7 @@ def order_detail(request, pk):
         "order": order,
         "lines": [(line, line.quantity - line.received_quantity, line.quantity * line.unit_price) for line in lines],
         "total": sum(line.quantity * line.unit_price for line in lines),
-        "events": [(event, EVENT_LABELS.get(event.event_type, event.event_type)) for event in events],
+        "events": [(event, PURCHASE_EVENTS.get(event.event_type, event.event_type)) for event in events],
         "receipts": order.receipts.select_related("created_by").order_by("created_at", "pk"),
         "can_edit": has_role(request.user, Role.PURCHASING) and order.status == STATUS.DRAFT,
         "can_receive": has_role(request.user, Role.WAREHOUSE) and order.status in OPEN_PURCHASES,

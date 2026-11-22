@@ -26,6 +26,7 @@ class DomainEvent(models.Model):
             ),
         ]
         indexes = [
+            models.Index(fields=["occurred_at", "id"], name="event_date_idx"),
             models.Index(fields=["sales_order", "occurred_at", "id"]),
             models.Index(fields=["purchase_order", "occurred_at", "id"]),
             models.Index(fields=["event_type", "occurred_at", "id"]),

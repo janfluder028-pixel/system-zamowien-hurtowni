@@ -38,7 +38,7 @@ Każdy produkt dostaje swój wiersz stanu przy utworzeniu. Wydanie wykorzystuje 
 
 ## Indeksy i skala
 
-Unikalne indeksy obejmują SKU, numery dokumentów oraz klucze z tabeli modelu. Planowane indeksy list obejmują pary status–data oraz autor–data i kontrahent–data. Kolejka korzysta z indeksów produktów w pozycjach, aktywnych rezerwacji i dat potwierdzenia. Ruchy mają indeksy produkt–czas, typ–czas oraz źródła i wykonawcę. Raport sprzedaży korzysta z daty wydania. Weryfikacja indeksów na faktycznych zapytaniach nastąpi po implementacji.
+Unikalne indeksy obejmują SKU, numery dokumentów oraz klucze z tabeli modelu. Planowane indeksy list obejmują pary status–data oraz autor–data i kontrahent–data. Kolejka korzysta z indeksów produktów w pozycjach, aktywnych rezerwacji i dat potwierdzenia. Ruchy korzystają z indeksów produkt–czas, typ–czas i wykonawca–czas, a klucze obce przyjęć i wydań umożliwiają przejście do dokumentu źródłowego. Indeksy czasu i ID obsługują domyślne sortowanie ruchów oraz historii. Raport sprzedaży korzysta z daty wydania. Weryfikacja indeksów na faktycznych zapytaniach nastąpi po implementacji.
 
 Przy 10 tys. produktów, 100 tys. zamówień sprzedaży, średnio 4 pozycjach na zamówienie i 1 mln ruchów, przykładowy budżet na rekord wynosi odpowiednio 256, 240, 128 i 192 bajty. Mnożenie przez liczności daje około 270 MB na te cztery tabele. Przy orientacyjnym narzucie indeksów równym połowie uzyskujemy około 405 MB. To szacunek podzbioru schematu, bez rezerwacji, zakupów, przyjęć, wydań, historii, WAL, kopii i narzutu aktualizacji. Rozmiar całej bazy wymaga osobnej wyceny pozostałych relacji lub pomiaru po załadowaniu jawnego zbioru testowego.
 

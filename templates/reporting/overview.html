@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Raporty</h1>
+<ul class="report-links">
+  <li><a href="{% url 'report-sales' %}">Sprzedaż według daty wydania</a></li>
+  <li><a href="{% url 'produkty' %}">Stan, rezerwacje i dostępność produktów</a></li>
+  <li><a href="{% url 'shortages' %}">Braki i towar w drodze</a></li>
+  <li><a href="{% url 'movements' %}">Ruchy magazynowe</a></li>
+  <li><a href="{% url 'domain-history' %}">Historia operacji</a></li>
+</ul>
+{% endblock %}

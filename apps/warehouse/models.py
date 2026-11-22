@@ -105,6 +105,7 @@ class StockMovement(models.Model):
             models.UniqueConstraint(fields=["product"], condition=Q(kind="POCZATKOWY"), name="initial_movement_per_product"),
         ]
         indexes = [
+            models.Index(fields=["created_at", "id"], name="movement_date_idx"),
             models.Index(fields=["product", "created_at", "id"]),
             models.Index(fields=["kind", "created_at", "id"]),
             models.Index(fields=["actor", "created_at", "id"]),

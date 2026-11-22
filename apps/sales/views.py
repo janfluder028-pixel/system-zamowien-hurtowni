@@ -8,22 +8,17 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from apps.accounts.roles import Role, has_role
+from apps.audit.labels import SALES_EVENTS
 from apps.audit.models import DomainEvent
 from apps.sales.allocation import OPEN_STATUSES
 from apps.order_forms import LineFormSet
+from apps.reporting.forms import DateRangeForm
 from apps.sales.forms import DraftForm
 from apps.sales.models import SalesOrder
 from apps.sales.services import cancel_order, confirm_order, issue_order, require_sales_owner, save_draft
-from apps.warehouse.models import StockReservation
+from apps.warehouse.models import GoodsIssue, StockReservation
 
 STATUS = SalesOrder.Status
-EVENT_LABELS = {
-    "sales_draft_created": "Utworzenie szkicu",
-    "sales_confirmed": "Potwierdzenie zamówienia",
-    "sales_ready": "Pełna rezerwacja",
-    "sales_cancelled": "Anulowanie",
-    "sales_issued": "Wydanie",
-}
 OPERATIONS = {
     "potwierdz": confirm_order,
     "anuluj": cancel_order,
@@ -49,6 +44,8 @@ def visible_orders(user):
 @require_safe
 def order_list(request):
     orders = visible_orders(request.user).order_by("-created_at", "-pk")
+    dates = DateRangeForm(request.GET)
+    orders = dates.apply(orders, "created_at") if dates.is_valid() else orders.none()
     search = request.GET.get("q", "").strip()
     status = request.GET.get("status", "")
     if search:
@@ -57,7 +54,7 @@ def order_list(request):
         orders = orders.filter(status=status)
     return render(request, "sales/list.html", {
         "page": Paginator(orders, 25).get_page(request.GET.get("page")),
-        "search": search, "status": status, "statuses": STATUS.choices,
+        "search": search, "status": status, "statuses": STATUS.choices, "dates": dates,
         "can_create": has_role(request.user, Role.SALES),
     })
 
@@ -74,8 +71,8 @@ def order_detail(request, pk):
         lines.append({"line": line, "reserved": reserved, "total": line.quantity * line.unit_price})
     events = DomainEvent.objects.filter(sales_order=order).select_related("actor").order_by("occurred_at", "pk")
     return render(request, "sales/detail.html", {
-        "order": order, "lines": lines, "total": sum(item["total"] for item in lines),
-        "events": [(event, EVENT_LABELS.get(event.event_type, event.event_type)) for event in events],
+        "order": order, "issue": getattr(order, "issue", None), "lines": lines, "total": sum(item["total"] for item in lines),
+        "events": [(event, SALES_EVENTS.get(event.event_type, event.event_type)) for event in events],
         "can_edit": may_edit and order.status == STATUS.DRAFT,
         "can_cancel": may_edit and order.status in (STATUS.DRAFT, *OPEN_STATUSES),
         "can_issue": has_role(request.user, Role.WAREHOUSE) and order.status == STATUS.READY,
@@ -123,3 +120,12 @@ def order_action(request, pk, action):
     else:
         messages.success(request, "Zapisano zmianę statusu zamówienia.")
     return redirect("sales-detail", pk=pk)
+
+
+@login_required
+@require_safe
+def issue_detail(request, pk):
+    order = get_object_or_404(visible_orders(request.user), pk=pk)
+    issue = get_object_or_404(GoodsIssue.objects.select_related("created_by"), sales_order=order)
+    lines = issue.lines.select_related("order_line__product").order_by("order_line__product__name", "pk")
+    return render(request, "sales/issue.html", {"order": order, "issue": issue, "lines": lines})

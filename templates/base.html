@@ -1,40 +1,35 @@
+{% load static %}
 <!doctype html>
 <html lang="pl">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}System hurtowni{% endblock %}</title>
-  <style>
-    body { margin: 0; background: #f1f5f4; color: #162e2b; font: 1rem/1.55 system-ui, sans-serif; }
-    header { padding: 1rem max(1.25rem, calc((100vw - 64rem) / 2)); background: #163b36; color: white; }
-    main { margin: 3rem auto; padding: 1.75rem; width: min(60rem, calc(100% - 5rem)); background: white; border: 1px solid #d2dfda; border-radius: .65rem; }
-    h1 { margin-top: 0; line-height: 1.15; }
-    label { display: block; font-weight: 600; }
-    input, button { box-sizing: border-box; font: inherit; padding: .5rem .75rem; border-radius: .3rem; }
-    input { width: 100%; border: 1px solid #798a85; }
-    button { background: #21544b; color: white; border: 1px solid #21544b; cursor: pointer; }
-    :focus-visible { outline: 2px solid #267c6d; outline-offset: 3px; }
-    .errorlist, .error { color: #9b2417; }
-    a { color: #175446; }
-    header a { color: white; text-decoration: none; }
-    select { max-width: 100%; font: inherit; padding: .5rem; }
-    .filters, .actions, .pagination { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; margin: 1rem 0; }
-    .filters input { width: min(18rem, 100%); }
-    .table-scroll { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { padding: .6rem; border-bottom: 1px solid #d2dfda; text-align: left; }
-    th { background: #eef4f2; }
-    fieldset { margin: .75rem 0; border: 1px solid #d2dfda; }
-    input[type="checkbox"] { width: auto; }
-    dt { font-weight: 600; }
-    dd { margin: 0 0 .5rem; }
-  </style>
+  <link rel="stylesheet" href="{% static 'warehouse.css' %}">
 </head>
-<body>
-  <header><a href="{% url 'dashboard' %}">System hurtowni</a></header>
-  <main>
-    {% for message in messages %}<p class="{{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
-    {% block content %}{% endblock %}
-  </main>
+<body class="{% if user.is_authenticated %}portal{% else %}public{% endif %}">
+  <a class="skip-link" href="#main-content">Przejdź do treści</a>
+  <header class="topbar">
+    <a class="brand" href="{% url 'dashboard' %}">System hurtowni</a>
+    {% if user.is_authenticated %}
+      <div class="identity">
+        <div class="identity-name"><strong>{{ user.username }}</strong>{% if role_labels %}<small>{{ role_labels|join:", " }}</small>{% endif %}</div>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="quiet">Wyloguj się</button></form>
+      </div>
+    {% endif %}
+  </header>
+  <div class="workspace">
+    {% if user.is_authenticated %}
+      <nav class="navigation" aria-label="Menu główne">
+        {% for label, href, current in menu_links %}
+          <a href="{{ href }}"{% if current %} aria-current="true"{% endif %}>{{ label }}</a>
+        {% endfor %}
+      </nav>
+    {% endif %}
+    <main id="main-content">
+      {% for message in messages %}<p class="notice {{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
 </body>
 </html>

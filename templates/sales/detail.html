@@ -43,6 +43,7 @@
     </form>
   {% endif %}
 </div>
+{% if issue %}<p><a href="{% url 'issue-detail' order.pk %}">Dokument wydania {{ issue.pk }}</a></p>{% endif %}
 <h2>Historia</h2>
 <ul>
   {% for event, label in events %}
