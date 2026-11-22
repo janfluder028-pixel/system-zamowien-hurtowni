@@ -3,12 +3,13 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.accounts.roles import Role, has_role
-from apps.catalog.models import Customer, Product
+from apps.catalog.models import Customer
+from apps.order_lines import active_products, replace_lines, validate_quantities
 from apps.sales.allocation import (
     OPEN_STATUSES, affected_sales_ids, allocate_available, line_is_covered,
     lock_sales_orders, record_status, sales_product_ids,
 )
-from apps.sales.models import SalesOrder, SalesOrderLine
+from apps.sales.models import SalesOrder
 from apps.warehouse.models import GoodsIssue, GoodsIssueLine, StockMovement, StockReservation
 from apps.warehouse.transactions import LockSetChanged, lock_stocks, run_stock_transaction
 
@@ -22,8 +23,7 @@ def require_sales_owner(actor, order):
 def save_draft(actor, *, customer_id, quantities, order_id=None):
     if not has_role(actor, Role.SALES):
         raise PermissionDenied
-    if any(type(quantity) is not int or not 0 < quantity <= 2147483647 for quantity in quantities.values()):
-        raise ValidationError("Ilość każdej pozycji musi być dodatnią liczbą całkowitą.")
+    validate_quantities(quantities)
 
     order = None
     if order_id is not None:
@@ -34,9 +34,7 @@ def save_draft(actor, *, customer_id, quantities, order_id=None):
 
     if not Customer.objects.filter(pk=customer_id, is_active=True).exists():
         raise ValidationError("Wybierz aktywnego klienta.")
-    products = Product.objects.filter(is_active=True).in_bulk(quantities)
-    if products.keys() != quantities.keys():
-        raise ValidationError("Wybierz aktywne produkty.")
+    products = active_products(quantities)
 
     if order is None:
         order = SalesOrder.objects.create(customer_id=customer_id, author=actor)
@@ -45,18 +43,7 @@ def save_draft(actor, *, customer_id, quantities, order_id=None):
         order.customer_id = customer_id
         order.save(update_fields=["customer", "updated_at"])
 
-    existing = {line.product_id: line for line in order.lines.all()}
-    order.lines.exclude(product_id__in=quantities).delete()
-    for product_id, quantity in quantities.items():
-        if line := existing.get(product_id):
-            if line.quantity != quantity:
-                line.quantity = quantity
-                line.save(update_fields=["quantity"])
-        else:
-            SalesOrderLine.objects.create(
-                order=order, product_id=product_id, quantity=quantity,
-                unit_price=products[product_id].list_price,
-            )
+    replace_lines(order, quantities, products)
     return order
 
 
