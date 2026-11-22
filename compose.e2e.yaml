@@ -1,0 +1,27 @@
+services:
+  app:
+    ports: !reset []
+
+  browser:
+    network_mode: "service:app"
+    profiles: ["tools"]
+    build:
+      context: .
+      dockerfile: e2e/Dockerfile
+    user: "${E2E_UID:?set E2E_UID}:${E2E_GID:?set E2E_GID}"
+    init: true
+    shm_size: 512m
+    environment:
+      HOME: /tmp
+      CI: "true"
+      E2E_URL: "http://127.0.0.1:8000"
+      DEMO_PASSWORD_ADMIN: ${DEMO_PASSWORD_ADMIN:?set DEMO_PASSWORD_ADMIN}
+      DEMO_PASSWORD_SALES: ${DEMO_PASSWORD_SALES:?set DEMO_PASSWORD_SALES}
+      DEMO_PASSWORD_WAREHOUSE: ${DEMO_PASSWORD_WAREHOUSE:?set DEMO_PASSWORD_WAREHOUSE}
+      DEMO_PASSWORD_PURCHASING: ${DEMO_PASSWORD_PURCHASING:?set DEMO_PASSWORD_PURCHASING}
+      DEMO_PASSWORD_MANAGER: ${DEMO_PASSWORD_MANAGER:?set DEMO_PASSWORD_MANAGER}
+    volumes:
+      - ./artifacts/e2e:/artifacts
+    depends_on:
+      app:
+        condition: service_healthy

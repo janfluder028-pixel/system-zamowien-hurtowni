@@ -4,13 +4,17 @@ set -eu
 mode=${1:?missing environment}
 action=${2:?missing action}
 project=test-warehouse-$$
-settings=".env.warehouse-test-$$"
+settings=".env.warehouse-$mode-$$"
 if [ "$mode" = demo ]; then
     project=${WAREHOUSE_DEMO_PROJECT:-system-zamowien-hurtowni}
     settings=${WAREHOUSE_DEMO_ENV:-.env.warehouse-demo}
 fi
 
 compose() {
+    case "$mode" in
+        e2e) set -- -f compose.yaml -f compose.e2e.yaml "$@" ;;
+        test) set -- -f compose.yaml "$@" ;;
+    esac
     docker compose --project-name "$project" --env-file "$settings" "$@"
 }
 
@@ -51,6 +55,22 @@ bootstrap() {
     '
 }
 
+trap_cleanup() {
+    trap 'cleanup' EXIT
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+}
+
+cleanup() {
+    status=$?
+    trap - EXIT
+    if [ -f "$settings" ]; then
+        compose down --volumes --remove-orphans || status=1
+        unlink "$settings"
+    fi
+    exit "$status"
+}
+
 export APP_ENV="$mode"
 case "$action" in
     start)
@@ -70,23 +90,23 @@ case "$action" in
         fi
         ;;
     test)
-        cleanup() {
-            status=$?
-            trap - EXIT
-            if [ -f "$settings" ]; then
-                compose down --volumes --remove-orphans || status=1
-                rm -f "$settings"
-            fi
-            exit "$status"
-        }
-        trap cleanup EXIT
-        trap 'exit 130' INT
-        trap 'exit 143' TERM
+        trap_cleanup
         create_settings
         compose build migrate
         bootstrap
         compose run --rm --no-deps migrate python manage.py makemigrations --check --dry-run
         compose run --rm --no-deps migrate python manage.py test --noinput
+        ;;
+    e2e)
+        export APP_ENV=test E2E_UID="$(id -u)" E2E_GID="$(id -g)"
+        trap_cleanup
+        mkdir -p artifacts/e2e
+        create_settings
+        compose build app migrate seed browser
+        bootstrap
+        compose run --rm --no-deps seed
+        compose up -d --wait app
+        compose run --rm --no-deps browser
         ;;
     *)
         printf 'Nieznana operacja: %s\n' "$action" >&2

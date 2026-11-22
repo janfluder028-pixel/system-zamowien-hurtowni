@@ -37,6 +37,7 @@ Użyj adresu przypisanego do maszyny. Ponowne `make demo` udostępni aplikację 
 ## Testy i dokumentacja
 
 - `make test` uruchamia kontrolę migracji i testy Django na oddzielnej instancji PostgreSQL. Na końcu usuwa instancję testową wraz z jej wolumenem.
+- `make e2e` uruchamia Playwright z osobnymi sesjami użytkowników i własną bazą demo. Raport HTML trafia do `artifacts/e2e/report/index.html`, wyniki JSON do `artifacts/e2e/results.json`, a zrzuty ekranów do `artifacts/e2e/screenshots/`.
 - [Wymagania i procesy](docs/projekt.md) opisują funkcje oraz planowane uprawnienia ról.
 - [Model danych i architektura](docs/model-danych.md) opisuje relacje, blokady, indeksy oraz źródła diagramów.
 - [Scenariusze odbioru](docs/testy-odbiorowe.md) obejmują docelowy proces od rezerwacji 6 sztuk i zakupu brakujących 4 po wydanie 10 sztuk.
@@ -47,4 +48,6 @@ Pulpit udostępnia kartoteki, sprzedaż i zakupy zgodnie z rolą użytkownika. H
 
 Magazynier przyjmuje dostawę jednorazowo lub w partiach. Przyjęcie uzupełnia rezerwacje, a kompletne zamówienie można wydać. Ponowienie identycznego formularza przyjęcia zwraca ten sam dokument. W demonstracji można potwierdzić zamówienie na 10 sztuk przy stanie 6, zamówić i przyjąć brakujące 4 sztuki, a następnie wydać komplet.
 
-`make test` obejmuje DB-01–DB-03, S-01–S-06, Z-01–Z-04, rollback operacji i testy HTTP. Raporty i pełny test przeglądarkowy są częścią kolejnego etapu.
+Kierownik ma dostęp do raportu wydanej sprzedaży, stanów, braków i historii operacji. Magazynier może przeglądać ruchy i przechodzić do dokumentów magazynowych. Administrator tworzy i dezaktywuje konta oraz przypisuje role w aplikacji.
+
+`make test` obejmuje DB-01–DB-03, S-01–S-06, Z-01–Z-04, TX-01, AUTH-01–AUTH-02 i REP-01. `make e2e` obejmuje WEB-01 i zarządzanie kontem na małym ekranie. Generowanie DOCX i automatyzacja ostatecznego odbioru należą do kolejnych etapów.

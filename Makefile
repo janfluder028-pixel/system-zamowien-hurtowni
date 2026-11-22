@@ -1,4 +1,4 @@
-.PHONY: demo down test
+.PHONY: demo down test e2e
 
 demo:
 	sh scripts/compose.sh demo start
@@ -8,3 +8,6 @@ down:
 
 test:
 	sh scripts/compose.sh test test
+
+e2e:
+	sh scripts/compose.sh e2e e2e
