@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Zamówienia zakupu · System hurtowni{% endblock %}
+{% block content %}
+<h1>Zamówienia zakupu</h1>
+{% if can_create %}<p><a href="{% url 'purchase-create' %}">Nowy zakup</a> · <a href="{% url 'shortages' %}">Braki i towar w drodze</a></p>{% endif %}
+<form method="get" class="filters">
+  <label for="search">Numer lub dostawca</label><input id="search" name="q" value="{{ search }}">
+  <label for="status">Status</label>
+  <select id="status" name="status">
+    <option value="">Wszystkie</option>
+    {% for value, label in statuses %}<option value="{{ value }}"{% if status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <button>Filtruj</button>
+</form>
+<div class="table-scroll">
+<table>
+  <thead><tr><th>Numer</th><th>Dostawca</th><th>Autor</th><th>Data</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for order in page %}
+    <tr><td><a href="{% url 'purchase-detail' order.pk %}">{{ order.number }}</a></td><td>{{ order.supplier }}</td><td>{{ order.author }}</td><td>{{ order.created_at }}</td><td>{{ order.get_status_display }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if not page %}<p>Brak zamówień zakupu.</p>{% endif %}
+{% include "pagination.html" %}
+{% endblock %}

@@ -10,7 +10,8 @@ from django.views.decorators.http import require_http_methods, require_POST, req
 from apps.accounts.roles import Role, has_role
 from apps.audit.models import DomainEvent
 from apps.sales.allocation import OPEN_STATUSES
-from apps.sales.forms import DraftForm, LineFormSet
+from apps.order_forms import LineFormSet
+from apps.sales.forms import DraftForm
 from apps.sales.models import SalesOrder
 from apps.sales.services import cancel_order, confirm_order, issue_order, require_sales_owner, save_draft
 from apps.warehouse.models import StockReservation

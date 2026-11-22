@@ -43,6 +43,8 @@ Użyj adresu przypisanego do maszyny. Ponowne `make demo` udostępni aplikację 
 
 ## Stan projektu
 
-Pulpit udostępnia kartoteki oraz sprzedaż zgodnie z rolą użytkownika. Handlowiec może zapisać szkic, potwierdzić go i anulować przed wydaniem. Dostępne sztuki są rezerwowane według kolejności potwierdzeń. Magazynier może wydać zamówienie po pokryciu wszystkich pozycji. Na demo zamówienie powyżej 6 sztuk pozostaje w oczekiwaniu na dostawę.
+Pulpit udostępnia kartoteki, sprzedaż i zakupy zgodnie z rolą użytkownika. Handlowiec zapisuje szkic i potwierdza zamówienie. System rezerwuje dostępne sztuki według kolejności potwierdzeń. Dział zakupów widzi brak i towar w drodze oraz może przygotować szkic z sugerowanymi ilościami. Cena w nowej pozycji jest pobierana z kartoteki produktu przy zapisie szkicu. Rejestracja zakupu zapisuje fakt złożenia zamówienia u dostawcy.
 
-`make test` obejmuje DB-01–DB-03, S-01–S-06, wycofanie zapisu wydania po błędzie oraz testy ekranów i uprawnień sprzedaży. Zakupy, przyjęcia dostaw, raportowanie i pełny odbiór przeglądarkowy są częścią kolejnych etapów.
+Magazynier przyjmuje dostawę jednorazowo lub w partiach. Przyjęcie uzupełnia rezerwacje, a kompletne zamówienie można wydać. Ponowienie identycznego formularza przyjęcia zwraca ten sam dokument. W demonstracji można potwierdzić zamówienie na 10 sztuk przy stanie 6, zamówić i przyjąć brakujące 4 sztuki, a następnie wydać komplet.
+
+`make test` obejmuje DB-01–DB-03, S-01–S-06, Z-01–Z-04, rollback operacji i testy HTTP. Raporty i pełny test przeglądarkowy są częścią kolejnego etapu.

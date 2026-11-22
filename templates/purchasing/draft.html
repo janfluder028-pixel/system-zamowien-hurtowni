@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="{% url 'purchase-list' %}">Zamówienia zakupu</a></p>
+<h1>{% if order %}Edycja {{ order.number }}{% else %}Nowy zakup{% endif %}</h1>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  {% include "order_rows.html" %}
+</form>
+{% endblock %}

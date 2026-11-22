@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Braki i towar w drodze · System hurtowni{% endblock %}
+{% block content %}
+<h1>Braki i towar w drodze</h1>
+<form method="get" class="filters">
+  <label for="search">SKU lub nazwa</label><input id="search" name="q" value="{{ search }}">
+  <button>Szukaj</button>
+</form>
+{% if page %}
+<form method="get" action="{% url 'purchase-create' %}">
+  <div class="table-scroll">
+  <table>
+    <thead><tr>{% if can_create %}<th>Wybór</th>{% endif %}<th>Produkt</th><th>Brak rezerwacji</th><th>W drodze</th><th>Do zakupu</th></tr></thead>
+    <tbody>
+    {% for product in page %}
+      <tr>
+        {% if can_create %}<td>{% if product.suggested > 0 and product.is_active %}
+          <input type="checkbox" name="produkt" value="{{ product.pk }}" aria-label="Wybierz {{ product.sku }}">
+        {% endif %}</td>{% endif %}
+        <td>{{ product.sku }} · {{ product.name }}{% if not product.is_active %} (nieaktywny){% endif %}</td>
+        <td>{{ product.demand }}</td><td>{{ product.in_transit }}</td><td>{{ product.suggested }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if can_create %}<p><button>Przygotuj szkic zakupu</button></p>{% endif %}
+</form>
+{% else %}
+<p>Brak produktów z niedoborami lub towarem w drodze.</p>
+{% endif %}
+{% include "pagination.html" %}
+{% endblock %}

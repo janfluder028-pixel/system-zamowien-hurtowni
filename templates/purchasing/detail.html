@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ order.number }} · System hurtowni{% endblock %}
+{% block content %}
+<p><a href="{% url 'purchase-list' %}">Zamówienia zakupu</a></p>
+<h1>{{ order.number }}</h1>
+<dl>
+  <dt>Status</dt><dd>{{ order.get_status_display }}</dd>
+  <dt>Dostawca</dt><dd>{{ order.supplier }}{% if order.supplier.email %} · {{ order.supplier.email }}{% endif %}{% if order.supplier.phone %} · {{ order.supplier.phone }}{% endif %}</dd>
+  <dt>Autor</dt><dd>{{ order.author }}</dd>
+  <dt>Utworzono</dt><dd>{{ order.created_at }}</dd>
+  {% if order.ordered_at %}<dt>Zamówiono</dt><dd>{{ order.ordered_at }}</dd>{% endif %}
+  {% if order.received_at %}<dt>Zakończono przyjęcia</dt><dd>{{ order.received_at }}</dd>{% endif %}
+  {% if order.cancelled_at %}<dt>Anulowano</dt><dd>{{ order.cancelled_at }}</dd>{% endif %}
+</dl>
+<h2>Pozycje</h2>
+<div class="table-scroll">
+<table>
+  <thead><tr><th>Produkt</th><th>Zamówiono</th><th>Przyjęto</th><th>Pozostało</th><th>Cena PLN</th><th>Wartość PLN</th></tr></thead>
+  <tbody>
+  {% for line, remaining, value in lines %}
+    <tr><td>{{ line.product.sku }} · {{ line.product }}</td><td>{{ line.quantity }}</td><td>{{ line.received_quantity }}</td><td>{{ remaining }}</td><td>{{ line.unit_price }}</td><td>{{ value|floatformat:2 }}</td></tr>
+  {% endfor %}
+  </tbody>
+  <tfoot><tr><th colspan="5">Razem PLN</th><td>{{ total|floatformat:2 }}</td></tr></tfoot>
+</table>
+</div>
+{% if not lines %}<p>Brak pozycji.</p>{% endif %}
+<div class="actions">
+  {% if can_edit %}
+    <a href="{% url 'purchase-edit' order.pk %}">Edytuj szkic</a>
+    <form method="post" action="{% url 'purchase-action' order.pk 'zamow' %}">
+      {% csrf_token %}<button>Zarejestruj zamówienie u dostawcy</button>
+    </form>
+    <form method="post" action="{% url 'purchase-action' order.pk 'anuluj' %}" onsubmit="return confirm('Anulować szkic zakupu?')">
+      {% csrf_token %}<button>Anuluj szkic</button>
+    </form>
+  {% endif %}
+  {% if can_receive %}<a href="{% url 'purchase-receive' order.pk %}">Przyjmij dostawę</a>{% endif %}
+</div>
+<h2>Przyjęcia</h2>
+<ul>
+  {% for receipt in receipts %}
+    <li><a href="{% url 'receipt-detail' order.pk receipt.pk %}">Przyjęcie {{ receipt.pk }}</a> · {{ receipt.created_at }} · {{ receipt.created_by }}</li>
+  {% empty %}
+    <li>Brak przyjęć.</li>
+  {% endfor %}
+</ul>
+<h2>Historia</h2>
+<ul>
+  {% for event, label in events %}
+    <li>{{ event.occurred_at }} · {{ label }} · {{ event.actor|default:"System" }}</li>
+  {% empty %}
+    <li>Brak zdarzeń.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

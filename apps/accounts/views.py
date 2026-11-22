@@ -12,6 +12,8 @@ from apps.accounts.roles import Role, has_role
 def dashboard(request):
     user = request.user
     return render(request, "dashboard.html", {
+        "purchases": has_role(user, Role.PURCHASING, Role.WAREHOUSE, Role.MANAGER),
+        "shortages": has_role(user, Role.PURCHASING, Role.MANAGER),
         "sales": has_role(user, Role.SALES, Role.WAREHOUSE, Role.MANAGER),
         "customers": has_role(user, Role.SALES, Role.MANAGER),
         "suppliers": has_role(user, Role.PURCHASING, Role.MANAGER),

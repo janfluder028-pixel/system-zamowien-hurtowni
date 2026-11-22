@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Przyjęcie {{ order.number }} · System hurtowni{% endblock %}
+{% block content %}
+<p><a href="{% url 'purchase-detail' order.pk %}">{{ order.number }}</a></p>
+<h1>Przyjęcie dostawy</h1>
+<p>Wpisz ilości z tej dostawy. Puste pozycje zostaną pominięte.</p>
+<form method="post">
+  {% csrf_token %}
+  {{ form.operation_key }}
+  {{ form.operation_key.errors }}
+  {{ form.non_field_errors }}
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Produkt</th><th>Zamówiono</th><th>Przyjęto</th><th>Pozostało</th><th>Ilość w dostawie</th></tr></thead>
+    <tbody>
+    {% for line, remaining, field in form.rows %}
+      <tr>
+        <td>{{ line.product.sku }} · {{ line.product }}</td>
+        <td>{{ line.quantity }}</td><td>{{ line.received_quantity }}</td><td>{{ remaining }}</td>
+        <td>{% if remaining > 0 %}{{ field }}{% else %}—{% endif %}{{ field.errors }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p><button>Zapisz przyjęcie</button></p>
+</form>
+{% endblock %}

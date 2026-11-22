@@ -4,12 +4,21 @@ from django.urls import path
 from apps.accounts import views
 from apps.catalog import views as catalog
 from apps.sales import views as sales
+from apps.purchasing import views as purchasing
 
 urlpatterns = [
     path("", views.dashboard, name="dashboard"),
     path("logowanie/", LoginView.as_view(), name="login"),
     path("wylogowanie/", LogoutView.as_view(), name="logout"),
     path("health/", views.health, name="health"),
+    path("braki/", purchasing.shortage_list, name="shortages"),
+    path("zakupy/", purchasing.order_list, name="purchase-list"),
+    path("zakupy/nowe/", purchasing.draft, name="purchase-create"),
+    path("zakupy/<int:pk>/", purchasing.order_detail, name="purchase-detail"),
+    path("zakupy/<int:pk>/edycja/", purchasing.draft, name="purchase-edit"),
+    path("zakupy/<int:pk>/przyjecie/", purchasing.receive, name="purchase-receive"),
+    path("zakupy/<int:pk>/przyjecia/<int:receipt_id>/", purchasing.receipt_detail, name="receipt-detail"),
+    path("zakupy/<int:pk>/<slug:action>/", purchasing.order_action, name="purchase-action"),
     path("sprzedaz/", sales.order_list, name="sales-list"),
     path("sprzedaz/nowe/", sales.draft, name="sales-create"),
     path("sprzedaz/<int:pk>/", sales.order_detail, name="sales-detail"),

@@ -1,0 +1,26 @@
+  <h2>Pozycje</h2>
+  {{ rows.management_form }}
+  {{ rows.non_form_errors }}
+  <div id="draft-lines">
+    {% for row in rows %}
+      <fieldset>{{ row.as_p }}</fieldset>
+    {% endfor %}
+  </div>
+  <template id="draft-line"><fieldset>{{ rows.empty_form.as_p }}</fieldset></template>
+  <div class="actions">
+    <button type="button" id="add-line">Dodaj wiersz</button>
+    <button type="submit">Zapisz szkic</button>
+  </div>
+<script>
+  const total = document.getElementById("id_pozycje-TOTAL_FORMS");
+  const max = document.getElementById("id_pozycje-MAX_NUM_FORMS");
+  const container = document.getElementById("draft-lines");
+  const rowTemplate = document.getElementById("draft-line");
+  const addLine = document.getElementById("add-line");
+  addLine.addEventListener("click", () => {
+    if (Number(total.value) >= Number(max.value)) return;
+    container.insertAdjacentHTML("beforeend", rowTemplate.innerHTML.replaceAll("__prefix__", total.value));
+    total.value = Number(total.value) + 1;
+    container.lastElementChild.querySelector("select").focus();
+  });
+</script>

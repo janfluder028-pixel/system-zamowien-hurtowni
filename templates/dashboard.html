@@ -6,6 +6,8 @@
   {% if forloop.first %}<p>Role: {% endif %}{{ group.name }}{% if not forloop.last %}, {% else %}</p>{% endif %}
 {% endfor %}
 <ul>
+  {% if purchases %}<li><a href="{% url 'purchase-list' %}">Zamówienia zakupu</a></li>{% endif %}
+  {% if shortages %}<li><a href="{% url 'shortages' %}">Braki i towar w drodze</a></li>{% endif %}
   {% if sales %}<li><a href="{% url 'sales-list' %}">Zamówienia sprzedaży</a></li>{% endif %}
   {% if customers %}<li><a href="{% url 'klienci' %}">Klienci</a></li>{% endif %}
   {% if suppliers %}<li><a href="{% url 'dostawcy' %}">Dostawcy</a></li>{% endif %}

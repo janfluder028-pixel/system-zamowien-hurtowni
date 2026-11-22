@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Przyjęcie {{ receipt.pk }} · System hurtowni{% endblock %}
+{% block content %}
+<p><a href="{% url 'purchase-detail' order.pk %}">{{ order.number }}</a></p>
+<h1>Przyjęcie {{ receipt.pk }}</h1>
+<p>{{ receipt.created_at }} · {{ receipt.created_by }}</p>
+<div class="table-scroll">
+<table>
+  <thead><tr><th>Produkt</th><th>Przyjęto</th></tr></thead>
+  <tbody>
+  {% for line in lines %}
+    <tr><td>{{ line.order_line.product.sku }} · {{ line.order_line.product }}</td><td>{{ line.quantity }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}
