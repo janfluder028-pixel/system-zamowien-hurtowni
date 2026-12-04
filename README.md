@@ -29,10 +29,10 @@ Aby udostępnić demo na konkretnym adresie maszyny z Dockerem, dodaj do `.env.w
 ```dotenv
 COMPOSE_FILE=compose.yaml:compose.lan.yaml
 DEMO_LAN_IP=10.50.60.10
-DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,10.50.60.10
+DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
 ```
 
-Użyj adresu przypisanego do maszyny. Ponowne `make demo` udostępni aplikację na `http://10.50.60.10:8081` oraz na localhost. Port hosta można zmienić przez `DEMO_PORT`.
+Użyj adresu przypisanego do maszyny. Ponowne `make demo` udostępni aplikację na  localhost:8081. Port hosta można zmienić przez `DEMO_PORT`.
 
 ## Testy i dokumentacja
 
