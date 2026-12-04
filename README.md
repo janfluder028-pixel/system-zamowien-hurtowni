@@ -28,7 +28,7 @@ Aby udostępnić demo na konkretnym adresie maszyny z Dockerem, dodaj do `.env.w
 
 ```dotenv
 COMPOSE_FILE=compose.yaml:compose.lan.yaml
-DEMO_LAN_IP=10.50.60.10
+DEMO_LAN_IP=127.0.0.1
 DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
 ```
 
